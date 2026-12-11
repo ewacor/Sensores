@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller Sensores y Componentes</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f9;margin:20px}.container{max-width:1000px;margin:auto;background:white;padding:20px;border-radius:10px}h1{color:#005b96}.q{margin:15px 0;padding:10px;border:1px solid #ddd;border-radius:8px}.btn{background:#005b96;color:white;border:none;padding:12px 20px;margin:10px;cursor:pointer;border-radius:5px}#resultado{font-size:20px;font-weight:bold;padding:15px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Taller Evaluativo - Sensores y Componentes</h1>
+<label><strong>Nombre del estudiante:</strong></label>
+<input type="text" id="nombre" style="width:100%;padding:8px;margin-top:5px">
+<form id="quiz"></form>
+<button type="button" class="btn" onclick="generarPDF()">Descargar PDF</button>
+<div id="resultado"></div>
+</div>
+<script>
+const preguntas=[['¿Función del APP?',['Controlar luces','Medir posición del pedal','Medir presión aceite','Activar ventilador'],1],['Voltaje APP',['12V','24V','5V','1V'],2],['Código APP',['P2138','P0335','P0118','P0403'],0],['Función mariposa',['Dosificar aire','Medir combustible','Encender motor','Controlar frenos'],0],['Ubicación mariposa gasolina',['Escape','Entre filtro y colector','Radiador','Tanque'],1],['Síntoma NO mariposa',['Pérdida potencia','Tirones','Mejora consumo','Humo negro'],2],['Qué mide IAT',['Temp aire admisión','RPM','Voltaje batería','Presión aceite'],0],['Código IAT',['P0113','P0131','P0444','P0337'],0],['Qué mide MAF',['Masa de aire','Oxígeno','Temperatura','Nivel combustible'],0],['Ubicación MAF',['Después filtro aire','Escape','Radiador','Cárter'],0],['Qué mide ECT',['Temp refrigerante','Velocidad','Aceleración','Compresión'],0],['Función ECT',['Activar ventilador','Subir RPM','Frenar','Abrir EGR'],0],['Qué mide CKP',['RPM y posición cigüeñal','Nivel aceite','Aire','Oxígeno'],0],['Código CKP',['P0337','P0118','P0444','P0131'],0],['Función CMP',['Sincronizar inyección','Regular frenos','Medir combustible','Encender luces'],0],['CMP trabaja con',['CKP','IAT','MAF','EGR'],0],['Función EGR',['Reducir NOx','Aumentar potencia','Lubricar','Filtrar combustible'],0],['Función canister',['Control vapores combustible','Medir aire','Control refrigerante','Generar chispa'],0],['Función sonda lambda',['Medir oxígeno escape','RPM','Temp motor','Aceite'],0],['Relación ideal aire/combustible',['10:1','12:1','14.7:1','20:1'],2]];
+let html='';preguntas.forEach((p,i)=>{html+=`<div class="q"><b>${i+1}. ${p[0]}</b><br>`;p[1].forEach((o,j)=>{html+=`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label><br>`});html+='</div>';});document.getElementById('quiz').innerHTML=html;
+function generarPDF(){const nombre=document.getElementById('nombre').value.trim();if(nombre===''){alert('Debe ingresar el nombre del estudiante.');return;}let buenas=0,respondidas=0,detalle=[];preguntas.forEach((p,i)=>{const r=document.querySelector('input[name=q'+i+']:checked');if(r){respondidas++;const correcta=Number(r.value)===p[2];if(correcta)buenas++;detalle.push({pregunta:p[0],respuestaEstudiante:p[1][r.value],respuestaCorrecta:p[1][p[2]],correcta:correcta});}else{detalle.push({pregunta:p[0],respuestaEstudiante:'No respondió',respuestaCorrecta:p[1][p[2]],correcta:false});}});if(respondidas<preguntas.length){alert('Debe responder las 20 preguntas. Respondidas: '+respondidas+' de '+preguntas.length);return;}if(typeof window.jspdf==='undefined'){alert('No se pudo cargar jsPDF.');return;}const pct=(buenas/preguntas.length*100).toFixed(1);const estado=pct>=80?'APROBADO':'REQUIERE REFUERZO';const {jsPDF}=window.jspdf;const doc=new jsPDF();let y=20;doc.setFontSize(16);doc.text('RESULTADO TALLER SENSORES Y COMPONENTES',10,y);y+=10;doc.setFontSize(12);doc.text('Nombre: '+nombre,10,y);y+=8;doc.text('Resultado: '+buenas+'/20',10,y);y+=8;doc.text('Calificacion: '+pct+'%',10,y);y+=8;doc.text('Estado: '+estado,10,y);y+=12;detalle.forEach((d,i)=>{if(y>260){doc.addPage();y=20;}doc.setFontSize(10);doc.text((i+1)+'. '+d.pregunta,10,y);y+=5;doc.text('Respuesta estudiante: '+d.respuestaEstudiante,15,y);y+=5;doc.text('Respuesta correcta: '+d.respuestaCorrecta,15,y);y+=5;doc.text(d.correcta?'CORRECTA':'INCORRECTA',15,y);y+=8;});doc.save('Resultado_Taller_'+nombre.replace(/\s+/g,'_')+'.pdf');}
+</script></body></html>
